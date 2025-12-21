@@ -1,0 +1,60 @@
+﻿@page "/home"
+
+<div class="dashboard p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Welcome Back </h2>
+            <div class="text-muted">Here's a quick glance at your journaling habits</div>
+        </div>
+        <button class="btn btn-primary btn-lg">+ New Entry</button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4 gx-3">
+        <div class="col-md-3 col-6">
+            <div class="card stat-card p-3 text-center">
+                <div class="stat-title"> Current Streak</div>
+                <div class="stat-value">7<span class="stat-sub"> days</span></div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card stat-card p-3 text-center">
+                <div class="stat-title"> Longest Streak</div>
+                <div class="stat-value">21<span class="stat-sub"> days</span></div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mt-3 mt-md-0">
+            <div class="card stat-card p-3 text-center">
+                <div class="stat-title"> Total Entries</div>
+                <div class="stat-value">124</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mt-3 mt-md-0">
+            <div class="card stat-card p-3 text-center">
+                <div class="stat-title"> Today's Mood</div>
+                <div class="stat-value">Calm</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics -->
+    <div class="card p-3 mb-3">
+        <h5 class="mb-3">Mood Distribution</h5>
+        <div class="analytics-placeholder"></div>
+    </div>
+
+    <div class="card p-3 mb-3">
+        <h5 class="mb-3">Most Used Tags</h5>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            <span class="badge bg-secondary">#Work</span>
+            <span class="badge bg-secondary">#Health</span>
+            <span class="badge bg-secondary">#Travel</span>
+        </div>
+    </div>
+
+    <div class="card p-3">
+        <h5 class="mb-3">Word Count Trends</h5>
+        <div class="analytics-placeholder" style="height:120px;"></div>
+    </div>
+</div>

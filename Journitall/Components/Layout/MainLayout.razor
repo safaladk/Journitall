@@ -1,0 +1,26 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app-layout d-flex">
+    <aside class="sidebar bg-dark text-white">
+        <div class="brand p-3">
+            <a class="brand-link" href="">Journitall</a>
+        </div>
+        <NavMenu />
+    </aside>
+
+    <div class="main-content flex-fill">
+        <header class="topbar d-flex justify-content-between align-items-center px-4 py-2">
+            <div class="top-left">
+                <button class="btn btn-light btn-sm me-2" onclick="document.querySelector('.navbar-toggler').click()">☰</button>
+                <span class="app-title">Journitall</span>
+            </div>
+            <div class="top-actions">
+                <a class="text-muted me-3" href="/settings">Settings</a>
+            </div>
+        </header>
+
+        <main class="content px-4 py-3">
+            @Body
+        </main>
+    </div>
+</div>

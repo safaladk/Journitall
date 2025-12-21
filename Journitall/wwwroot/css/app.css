@@ -1,0 +1,49 @@
+﻿:root{
+    --bg:#0f1724; /* deep navy */
+    --card:#0b1220;
+    --muted:#94a3b8;
+    --accent:#6ee7b7;
+    --glass: rgba(255,255,255,0.03);
+}
+
+body{background:linear-gradient(180deg,#071226 0%, #071834 100%);color:#E6EEF3;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;margin:0}
+
+/* Layout */
+.app-layout{height:100vh}
+.sidebar{width:220px;min-width:220px}
+.sidebar .brand-link{color:var(--accent);font-weight:700;text-decoration:none;font-size:1.2rem}
+.main-content{overflow:auto;background:transparent}
+.topbar{background:transparent;border-bottom:1px solid rgba(255,255,255,0.02)}
+
+/* Nav */
+.nav-container{padding:1rem}
+.nav-link{display:flex;align-items:center;gap:10px;color:var(--muted);padding:0.6rem;border-radius:8px;text-decoration:none}
+.nav-link.active{background:var(--glass);color:var(--accent)}
+.nav-emoji{font-size:1.05rem}
+
+/* Signup */
+.signup-page{min-height:calc(100vh - 0px);padding:2rem}
+.signup-card{width:420px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+.signup-card .form-control{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;border-radius:8px;padding:0.75rem}
+.signup-card .form-control::placeholder{color:rgba(230,238,243,0.45)}
+.btn-primary{background:linear-gradient(90deg,var(--accent),#3ee69d);border:none;color:#042018}
+
+/* Cards */
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+.stat-card{transition:transform .18s ease, box-shadow .18s ease}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+.stat-title{color:var(--muted);font-size:0.9rem}
+.stat-value{font-size:1.6rem;font-weight:700}
+.stat-sub{font-size:0.9rem;font-weight:400;color:var(--muted);margin-left:6px}
+
+.analytics-placeholder{height:140px;background:linear-gradient(90deg,#071a2a,#092033);border-radius:8px;border:1px dashed rgba(255,255,255,0.02)}
+
+/* Forms & buttons */
+.form-label{color:var(--muted);font-size:0.9rem}
+.btn-outline-secondary{border-color:rgba(255,255,255,0.06);color:var(--muted);background:transparent}
+
+/* Responsive */
+@media (max-width:768px){
+    .sidebar{display:none}
+    .signup-card{width:92%}
+}

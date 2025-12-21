@@ -1,0 +1,36 @@
+﻿@page "/editor"
+
+<div class="p-4">
+    @* Mood Selection*@
+    <label class="form-label">Primary Mood</label>
+    <div class="d-flex gap-2 mb-2">
+        <button class="btn btn-outline-secondary">😊</button>
+        <button class="btn btn-outline-secondary">😐</button>
+        <button class="btn btn-outline-secondary">😢</button>
+        <button class="btn btn-outline-secondary">😡</button>
+    </div>
+
+    <label class="form-label">Secondary Moods (Optional)</label>
+    <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-outline-secondary">😄</button>
+        <button class="btn btn-outline-secondary">😎</button>
+        <button class="btn btn-outline-secondary">🤔</button>
+    </div>
+
+    
+    <textarea class="form-control mb-2" style="height:250px;" placeholder="Start writing..."></textarea>
+
+    @* Tags  *@
+    <label class="form-label">Tags / Categories</label>
+    <input type="text" class="form-control mb-2" placeholder="Add tags separated by commas"/>
+
+     @* Word count  *@
+    <div class="text-end mb-2">Word count: 0</div>
+
+    @* <Actions *@
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary flex-fill">Save</button>
+        <button class="btn btn-secondary flex-fill">Cancel</button>
+        <button class="btn btn-danger flex-fill">Delete</button>
+    </div>
+</div>

@@ -1,0 +1,30 @@
+﻿@page "/search"
+
+<div class="p-4">
+    @* bar *@
+    <input class="form-control mb-3" placeholder="Search entries..." />
+
+     
+    <label class="form-label">Filters</label>
+    <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-outline-secondary">Date Range</button>
+        <button class="btn btn-outline-secondary">Mood</button>
+        <button class="btn btn-outline-secondary">Tags</button>
+    </div>
+
+    @* Search Results  *@
+    <div class="d-flex flex-column gap-2">
+        <div class="card p-2">
+            <div>Sample journal entry content preview...</div>
+            <div class="d-flex gap-1">
+                <span>😊</span><span class="badge bg-secondary">#Work</span>
+            </div>
+        </div>
+        <div class="card p-2">
+            <div>Another entry content preview...</div>
+            <div class="d-flex gap-1">
+                <span>😌</span><span class="badge bg-secondary">#Health</span>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,22 @@
+@page "/test"
+
+<div style="padding: 20px; background: green; color: white;">
+    <h1>? BLAZOR IS WORKING!</h1>
+    <p>Current time: @DateTime.Now.ToString("HH:mm:ss")</p>
+    <button @onclick="Increment">Click me: @count</button>
+</div>
+
+@code {
+    private int count = 0;
+
+    protected override void OnInitialized()
+    {
+        System.Diagnostics.Debug.WriteLine("Test page loaded successfully!");
+    }
+
+    private void Increment()
+    {
+        count++;
+        System.Diagnostics.Debug.WriteLine($"Button clicked, count = {count}");
+    }
+}

@@ -1,60 +1,65 @@
-﻿@page "/home"
+﻿@page "/dashboard"
+@inject NavigationManager Navigation
+@inject AuthService AuthService
 
-<div class="dashboard p-4">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="mb-0">Welcome Back </h2>
-            <div class="text-muted">Here's a quick glance at your journaling habits</div>
-        </div>
-        <button class="btn btn-primary btn-lg">+ New Entry</button>
-    </div>
+@if (_isAuthenticated)
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+        <MudText Typo="Typo.h3" Class="mb-6">Welcome to Journitall</MudText>
 
-    <!-- Stats Cards -->
-    <div class="row mb-4 gx-3">
-        <div class="col-md-3 col-6">
-            <div class="card stat-card p-3 text-center">
-                <div class="stat-title"> Current Streak</div>
-                <div class="stat-value">7<span class="stat-sub"> days</span></div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6">
-            <div class="card stat-card p-3 text-center">
-                <div class="stat-title"> Longest Streak</div>
-                <div class="stat-value">21<span class="stat-sub"> days</span></div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 mt-3 mt-md-0">
-            <div class="card stat-card p-3 text-center">
-                <div class="stat-title"> Total Entries</div>
-                <div class="stat-value">124</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 mt-3 mt-md-0">
-            <div class="card stat-card p-3 text-center">
-                <div class="stat-title"> Today's Mood</div>
-                <div class="stat-value">Calm</div>
-            </div>
-        </div>
-    </div>
+        <MudGrid>
+            <MudItem xs="12" md="4">
+                <MudPaper Elevation="2" Class="pa-4 d-flex flex-column align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.Edit" Size="Size.Large" Color="Color.Primary" Class="mb-2" />
+                    <MudText Typo="Typo.h6" Class="mb-2">New Entry</MudText>
+                    <MudText Typo="Typo.body2" Class="mb-4 text-center">Write a new journal entry</MudText>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => Navigation.NavigateTo("/new-entry"))">
+                        Create Entry
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
 
-    <!-- Analytics -->
-    <div class="card p-3 mb-3">
-        <h5 class="mb-3">Mood Distribution</h5>
-        <div class="analytics-placeholder"></div>
-    </div>
+            <MudItem xs="12" md="4">
+                <MudPaper Elevation="2" Class="pa-4 d-flex flex-column align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.List" Size="Size.Large" Color="Color.Secondary" Class="mb-2" />
+                    <MudText Typo="Typo.h6" Class="mb-2">Journal List</MudText>
+                    <MudText Typo="Typo.body2" Class="mb-4 text-center">View all your entries</MudText>
+                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="@(() => Navigation.NavigateTo("/journal-list"))">
+                        View Entries
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
 
-    <div class="card p-3 mb-3">
-        <h5 class="mb-3">Most Used Tags</h5>
-        <div class="d-flex flex-wrap gap-2 mb-2">
-            <span class="badge bg-secondary">#Work</span>
-            <span class="badge bg-secondary">#Health</span>
-            <span class="badge bg-secondary">#Travel</span>
-        </div>
-    </div>
+            <MudItem xs="12" md="4">
+                <MudPaper Elevation="2" Class="pa-4 d-flex flex-column align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.BarChart" Size="Size.Large" Color="Color.Tertiary" Class="mb-2" />
+                    <MudText Typo="Typo.h6" Class="mb-2">Analytics</MudText>
+                    <MudText Typo="Typo.body2" Class="mb-4 text-center">View your journaling statistics</MudText>
+                    <MudButton Variant="Variant.Filled" Color="Color.Tertiary" OnClick="@(() => Navigation.NavigateTo("/analytics"))">
+                        View Analytics
+                    </MudButton>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-16">
+        <MudText Typo="Typo.h5" Align="Align.Center">
+            Please login first
+        </MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/login" FullWidth="true" Class="mt-4">
+            Go to Login
+        </MudButton>
+    </MudContainer>
+}
 
-    <div class="card p-3">
-        <h5 class="mb-3">Word Count Trends</h5>
-        <div class="analytics-placeholder" style="height:120px;"></div>
-    </div>
-</div>
+@code {
+    private bool _isAuthenticated = false;
+
+    protected override void OnInitialized()
+    {
+        _isAuthenticated = AuthService.IsAuthenticated;
+    }
+}

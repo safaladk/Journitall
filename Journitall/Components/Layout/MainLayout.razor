@@ -1,26 +1,67 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject ThemeService ThemeService
 
-<div class="app-layout d-flex">
-    <aside class="sidebar bg-dark text-white">
-        <div class="brand p-3">
-            <a class="brand-link" href="">Journitall</a>
-        </div>
-        <NavMenu />
-    </aside>
+<MudThemeProvider @bind-IsDarkMode="@_isDarkMode" Theme="_theme" />
+<MudDialogProvider />
+<MudSnackbarProvider />
 
-    <div class="main-content flex-fill">
-        <header class="topbar d-flex justify-content-between align-items-center px-4 py-2">
-            <div class="top-left">
-                <button class="btn btn-light btn-sm me-2" onclick="document.querySelector('.navbar-toggler').click()">☰</button>
-                <span class="app-title">Journitall</span>
-            </div>
-            <div class="top-actions">
-                <a class="text-muted me-3" href="/settings">Settings</a>
-            </div>
-        </header>
+<MudLayout>
+    @if (ShowNav)
+    {
+        <MudAppBar Elevation="1">
+            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+            <MudText Typo="Typo.h5" Class="ml-3">Journitall</MudText>
+            <MudSpacer />
+            <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" 
+                          Color="Color.Inherit" 
+                          OnClick="@ToggleTheme" />
+        </MudAppBar>
 
-        <main class="content px-4 py-3">
+        <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+            <NavMenu />
+        </MudDrawer>
+    }
+    
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
             @Body
-        </main>
-    </div>
-</div>
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+    private bool _isDarkMode = false;
+    private MudTheme _theme = new();
+
+    [CascadingParameter]
+    public bool ShowNav { get; set; } = true;
+
+    protected override void OnInitialized()
+    {
+        ThemeService.OnThemeChanged += StateHasChanged;
+        _isDarkMode = ThemeService.IsDarkMode;
+        
+        _theme = new MudTheme()
+        {
+            // Palette properties removed for MudBlazor 7.x compatibility
+        };
+    }
+
+    private void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private void ToggleTheme()
+    {
+        ThemeService.ToggleTheme();
+        _isDarkMode = ThemeService.IsDarkMode;
+    }
+
+    public void Dispose()
+    {
+        ThemeService.OnThemeChanged -= StateHasChanged;
+    }
+}

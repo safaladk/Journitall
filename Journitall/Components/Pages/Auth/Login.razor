@@ -1,0 +1,76 @@
+@page "/login"
+@page "/"
+@layout EmptyLayout
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-16">
+    <MudPaper Elevation="3" Class="pa-8">
+        <MudText Typo="Typo.h4" Align="Align.Center" GutterBottom="true">
+            Journitall
+        </MudText>
+        <MudText Typo="Typo.body1" Align="Align.Center" Class="mb-6">
+            Enter your PIN (Default: 1234)
+        </MudText>
+
+        <MudTextField Label="PIN" 
+                     @bind-Value="_pin" 
+                     InputType="InputType.Password"
+                     Variant="Variant.Outlined" 
+                     Margin="Margin.Dense"
+                     Class="mb-4" />
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-4">@_errorMessage</MudAlert>
+        }
+
+        <MudButton Variant="Variant.Filled" 
+                  Color="Color.Primary" 
+                  FullWidth="true"
+                  Size="Size.Large"
+                  OnClick="HandleLogin">
+            Unlock
+        </MudButton>
+        
+        <MudText Typo="Typo.caption" Align="Align.Center" Class="mt-4">
+            Version 1.0 - Debug Mode
+        </MudText>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private string _pin = string.Empty;
+    private string _errorMessage = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        System.Diagnostics.Debug.WriteLine("===== LOGIN PAGE INITIALIZED =====");
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            System.Diagnostics.Debug.WriteLine("===== LOGIN PAGE FIRST RENDER =====");
+        }
+    }
+
+    private void HandleLogin()
+    {
+        System.Diagnostics.Debug.WriteLine($"Login attempted with PIN: {_pin}");
+        _errorMessage = string.Empty;
+
+        if (AuthService.Login(_pin))
+        {
+            System.Diagnostics.Debug.WriteLine("Login successful");
+            Navigation.NavigateTo("/dashboard");
+        }
+        else
+        {
+            System.Diagnostics.Debug.WriteLine("Login failed");
+            _errorMessage = "Invalid PIN";
+            _pin = string.Empty;
+        }
+    }
+}

@@ -1,0 +1,24 @@
+@page "/minimal"
+
+<div style="background: #4CAF50; color: white; padding: 40px; text-align: center;">
+    <h1>? BLAZOR WORKS!</h1>
+    <p>Time: @DateTime.Now.ToString("HH:mm:ss")</p>
+    <button @onclick="Increment" style="padding: 10px 20px; font-size: 18px; cursor: pointer;">
+        Clicked @count times
+    </button>
+</div>
+
+@code {
+    private int count = 0;
+
+    protected override void OnInitialized()
+    {
+        System.Diagnostics.Debug.WriteLine("===== MINIMAL PAGE LOADED =====");
+    }
+
+    private void Increment()
+    {
+        count++;
+        System.Diagnostics.Debug.WriteLine($"Count: {count}");
+    }
+}

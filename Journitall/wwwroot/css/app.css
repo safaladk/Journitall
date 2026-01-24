@@ -1,49 +1,122 @@
-﻿:root{
-    --bg:#0f1724; /* deep navy */
-    --card:#0b1220;
-    --muted:#94a3b8;
-    --accent:#6ee7b7;
-    --glass: rgba(255,255,255,0.03);
+﻿html, body {
+    font-family: 'Roboto', sans-serif;
+    height: 100%;
+    margin: 0;
 }
 
-body{background:linear-gradient(180deg,#071226 0%, #071834 100%);color:#E6EEF3;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;margin:0}
+#app {
+    height: 100%;
+}
 
-/* Layout */
-.app-layout{height:100vh}
-.sidebar{width:220px;min-width:220px}
-.sidebar .brand-link{color:var(--accent);font-weight:700;text-decoration:none;font-size:1.2rem}
-.main-content{overflow:auto;background:transparent}
-.topbar{background:transparent;border-bottom:1px solid rgba(255,255,255,0.02)}
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #594ae2;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
 
-/* Nav */
-.nav-container{padding:1rem}
-.nav-link{display:flex;align-items:center;gap:10px;color:var(--muted);padding:0.6rem;border-radius:8px;text-decoration:none}
-.nav-link.active{background:var(--glass);color:var(--accent)}
-.nav-emoji{font-size:1.05rem}
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
 
-/* Signup */
-.signup-page{min-height:calc(100vh - 0px);padding:2rem}
-.signup-card{width:420px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
-.signup-card .form-control{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;border-radius:8px;padding:0.75rem}
-.signup-card .form-control::placeholder{color:rgba(230,238,243,0.45)}
-.btn-primary{background:linear-gradient(90deg,var(--accent),#3ee69d);border:none;color:#042018}
+    100% {
+        transform: rotate(360deg);
+    }
+}
 
-/* Cards */
-.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
-.stat-card{transition:transform .18s ease, box-shadow .18s ease}
-.stat-card:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,0.5)}
-.stat-title{color:var(--muted);font-size:0.9rem}
-.stat-value{font-size:1.6rem;font-weight:700}
-.stat-sub{font-size:0.9rem;font-weight:400;color:var(--muted);margin-left:6px}
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
 
-.analytics-placeholder{height:140px;background:linear-gradient(90deg,#071a2a,#092033);border-radius:8px;border:1px dashed rgba(255,255,255,0.02)}
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
 
-/* Forms & buttons */
-.form-label{color:var(--muted);font-size:0.9rem}
-.btn-outline-secondary{border-color:rgba(255,255,255,0.06);color:var(--muted);background:transparent}
+.quill-editor {
+    height: 400px;
+}
 
-/* Responsive */
-@media (max-width:768px){
-    .sidebar{display:none}
-    .signup-card{width:92%}
+.ql-container {
+    font-size: 16px;
+    font-family: 'Roboto', sans-serif;
+}
+
+.mood-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+    .mood-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .mood-card.selected {
+        border: 2px solid #594ae2;
+        background-color: rgba(89, 74, 226, 0.1);
+    }
+
+.tag-chip {
+    margin: 4px;
+    cursor: pointer;
+}
+
+.calendar-day {
+    position: relative;
+    cursor: pointer;
+}
+
+    .calendar-day.has-entry::after {
+        content: '•';
+        position: absolute;
+        bottom: 2px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #594ae2;
+        font-size: 20px;
+    }
+
+.stat-card {
+    transition: transform 0.2s;
+}
+
+    .stat-card:hover {
+        transform: scale(1.02);
+    }
+
+.journal-entry-card {
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+    .journal-entry-card:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+.page-container {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+    .page-container {
+        padding: 16px;
+    }
 }

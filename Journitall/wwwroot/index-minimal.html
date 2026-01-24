@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Journitall</title>
+    <base href="/" />
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        #blazor-error-ui { 
+            display: block; 
+            background: #ffebee; 
+            border: 2px solid #f44336; 
+            padding: 20px; 
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Loading...</h1>
+    </div>
+
+    <div id="blazor-error-ui" style="display: none;">
+        <h2>ERROR:</h2>
+        <pre id="error-text"></pre>
+        <a href="" class="reload">Reload</a>
+    </div>
+
+    <script>
+        window.addEventListener('error', function(e) {
+            console.error('Global error:', e.error);
+            document.getElementById('error-text').textContent = e.error ? e.error.stack : e.message;
+            document.getElementById('blazor-error-ui').style.display = 'block';
+        });
+    </script>
+    
+    <script src="_framework/blazor.webview.js"></script>
+</body>
+</html>

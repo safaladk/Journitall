@@ -1,0 +1,335 @@
+﻿@page "/new-entry"
+@inject JournalService JournalService
+@inject MoodService MoodService
+@inject TagService TagService
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>New Entry - Journitall</PageTitle>
+
+@if (!AuthService.IsAuthenticated)
+{
+    Navigation.NavigateTo("/login");
+    return;
+}
+
+<MudText Typo="Typo.h4" Class="mb-6">@(_entryId.HasValue ? "Edit Entry" : "New Journal Entry")</MudText>
+
+@if (_isLoading)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <MudGrid>
+        <MudItem xs="12" md="8">
+            <MudPaper Elevation="2" Class="pa-6">
+                <MudDatePicker Label="Entry Date" 
+                              @bind-Date="_selectedDate" 
+                              MaxDate="DateTime.Today"
+                              Variant="Variant.Outlined"
+                              Class="mb-4" />
+
+                <MudTextField Label="Title (Optional)" 
+                             @bind-Value="_title" 
+                             Variant="Variant.Outlined"
+                             Class="mb-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-2">Content</MudText>
+                <div id="@_editorId" class="quill-editor mb-4"></div>
+
+                <MudTextField Label="Category (Optional)" 
+                             @bind-Value="_category" 
+                             Variant="Variant.Outlined"
+                             Class="mb-4" />
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <!-- Mood Selection -->
+            <MudPaper Elevation="2" Class="pa-6 mb-4">
+                <MudText Typo="Typo.h6" Class="mb-4">Select Mood</MudText>
+                
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Primary Mood *</MudText>
+                
+                @if (_moodsByCategory.ContainsKey(MoodCategory.Positive))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Success" Class="mb-2">Positive</MudText>
+                    <MudChipSet T="object" @bind-SelectedChip="_selectedPrimaryChip" Filter="true" Mandatory="true">
+                        @foreach (var mood in _moodsByCategory[MoodCategory.Positive])
+                        {
+                            <MudChip Value="@mood.Id" Color="Color.Success">@mood.Icon @mood.DisplayName</MudChip>
+                        }
+                    </MudChipSet>
+                }
+
+                @if (_moodsByCategory.ContainsKey(MoodCategory.Neutral))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Info" Class="mb-2 mt-2">Neutral</MudText>
+                    <MudChipSet T="object" @bind-SelectedChip="_selectedPrimaryChip" Filter="true" Mandatory="true">
+                        @foreach (var mood in _moodsByCategory[MoodCategory.Neutral])
+                        {
+                            <MudChip Value="@mood.Id" Color="Color.Info">@mood.Icon @mood.DisplayName</MudChip>
+                        }
+                    </MudChipSet>
+                }
+
+                @if (_moodsByCategory.ContainsKey(MoodCategory.Negative))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Error" Class="mb-2 mt-2">Negative</MudText>
+                    <MudChipSet T="object" @bind-SelectedChip="_selectedPrimaryChip" Filter="true" Mandatory="true">
+                        @foreach (var mood in _moodsByCategory[MoodCategory.Negative])
+                        {
+                            <MudChip Value="@mood.Id" Color="Color.Error">@mood.Icon @mood.DisplayName</MudChip>
+                        }
+                    </MudChipSet>
+                }
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Secondary Moods (Optional, max 2)</MudText>
+                <MudChipSet T="object" @bind-SelectedChips="_selectedSecondaryChips" MultiSelection="true" Filter="true" Class="mb-4">
+                    @foreach (var mood in _allMoods.Where(m => m.Id != _primaryMoodId))
+                    {
+                        <MudChip Value="@mood.Id">@mood.Icon @mood.DisplayName</MudChip>
+                    }
+                </MudChipSet>
+            </MudPaper>
+
+            <!-- Tag Selection -->
+            <MudPaper Elevation="2" Class="pa-6 mb-4">
+                <MudText Typo="Typo.h6" Class="mb-4">Tags</MudText>
+                
+                <MudTextField Label="Add Custom Tag" 
+                             @bind-Value="_newTagName" 
+                             Variant="Variant.Outlined"
+                             Immediate="true"
+                             OnKeyDown="@HandleTagKeyDown"
+                             Adornment="Adornment.End"
+                             AdornmentIcon="@Icons.Material.Filled.Add"
+                             OnAdornmentClick="@AddCustomTag"
+                             Class="mb-4" />
+
+                <MudChipSet T="object" @bind-SelectedChips="_selectedTagChips" MultiSelection="true" Filter="true" Class="mb-4">
+                    @foreach (var tag in _allTags)
+                    {
+                        <MudChip Value="@tag.Id" Color="Color.Primary">@tag.Name</MudChip>
+                    }
+                </MudChipSet>
+            </MudPaper>
+
+            <!-- Save Button -->
+            <MudButton Variant="Variant.Filled" 
+                      Color="Color.Primary" 
+                      FullWidth="true"
+                      Size="Size.Large"
+                      StartIcon="@Icons.Material.Filled.Save"
+                      OnClick="@SaveEntry"
+                      Disabled="@_isSaving">
+                @if (_isSaving)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                }
+                else
+                {
+                    <MudText>Save Entry</MudText>
+                }
+            </MudButton>
+
+            @if (_entryId.HasValue)
+            {
+                <MudButton Variant="Variant.Outlined" 
+                          Color="Color.Error" 
+                          FullWidth="true"
+                          StartIcon="@Icons.Material.Filled.Delete"
+                          OnClick="@DeleteEntry"
+                          Class="mt-2">
+                    Delete Entry
+                </MudButton>
+            }
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private bool _isLoading = true;
+    private bool _isSaving = false;
+    private int? _entryId;
+    private DateTime? _selectedDate = DateTime.Today;
+    private string _title = string.Empty;
+    private string _content = string.Empty;
+    private string _category = string.Empty;
+    private string _newTagName = string.Empty;
+    private string _editorId = $"editor-{Guid.NewGuid()}";
+
+    private List<Mood> _allMoods = new();
+    private Dictionary<MoodCategory, List<Mood>> _moodsByCategory = new();
+    private List<Tag> _allTags = new();
+
+    private object? _selectedPrimaryChip;
+    private ICollection<object> _selectedSecondaryChips = new HashSet<object>();
+    private ICollection<object> _selectedTagChips = new HashSet<object>();
+
+    private int _primaryMoodId => _selectedPrimaryChip is int id ? id : 0;
+    private DotNetObjectReference<NewEntry>? _dotNetRef;
+
+    [SupplyParameterFromQuery(Name = "id")]
+    public int? EntryIdParam { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _entryId = EntryIdParam;
+        await LoadData();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("quillInterop.createQuill", _editorId, _dotNetRef);
+            
+            if (!string.IsNullOrEmpty(_content))
+            {
+                await JS.InvokeVoidAsync("quillInterop.setContent", _editorId, _content);
+            }
+        }
+    }
+
+    [JSInvokable]
+    public void OnContentChanged(string content)
+    {
+        _content = content;
+    }
+
+    private async Task LoadData()
+    {
+        _isLoading = true;
+
+        _allMoods = await MoodService.GetAllMoodsAsync();
+        _moodsByCategory = await MoodService.GetMoodsGroupedByCategoryAsync();
+        _allTags = await TagService.GetAllTagsAsync();
+
+        if (_entryId.HasValue)
+        {
+            var entry = await JournalService.GetEntryByIdAsync(_entryId.Value);
+            if (entry != null)
+            {
+                _selectedDate = entry.Date;
+                _title = entry.Title ?? string.Empty;
+                _content = entry.Content;
+                _category = entry.Category ?? string.Empty;
+            }
+        }
+
+        _isLoading = false;
+    }
+
+    private async Task SaveEntry()
+    {
+        if (_primaryMoodId == 0)
+        {
+            Snackbar.Add("Please select a primary mood", Severity.Warning);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_content))
+        {
+            Snackbar.Add("Please write some content", Severity.Warning);
+            return;
+        }
+
+        _isSaving = true;
+
+        var secondaryMoodIds = _selectedSecondaryChips
+            .Where(chip => chip is int)
+            .Select(chip => (int)chip)
+            .Take(2)
+            .ToList();
+
+        var tagIds = _selectedTagChips
+            .Where(chip => chip is int)
+            .Select(chip => (int)chip)
+            .ToList();
+
+        var (success, message, entry) = await JournalService.CreateOrUpdateEntryAsync(
+            _selectedDate ?? DateTime.Today,
+            _title,
+            _content,
+            _category,
+            _primaryMoodId,
+            secondaryMoodIds.Any() ? secondaryMoodIds : null,
+            tagIds.Any() ? tagIds : null
+        );
+
+        if (success)
+        {
+            Snackbar.Add(message, Severity.Success);
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            Snackbar.Add(message, Severity.Error);
+        }
+
+        _isSaving = false;
+    }
+
+    private async Task AddCustomTag()
+    {
+        if (string.IsNullOrWhiteSpace(_newTagName))
+            return;
+
+        var tag = await TagService.CreateCustomTagAsync(_newTagName.Trim());
+        if (tag != null)
+        {
+            _allTags = await TagService.GetAllTagsAsync();
+            _newTagName = string.Empty;
+            Snackbar.Add("Tag added successfully", Severity.Success);
+        }
+    }
+
+    private async Task HandleTagKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await AddCustomTag();
+        }
+    }
+
+    private async Task DeleteEntry()
+    {
+        if (!_entryId.HasValue)
+            return;
+
+        bool confirmed = await JS.InvokeAsync<bool>("confirm", "Are you sure you want to delete this entry? This action cannot be undone.");
+        if (!confirmed)
+            return;
+
+        _isSaving = true;
+        var result = await JournalService.DeleteEntryAsync(_entryId.Value);
+        _isSaving = false;
+
+        if (result)
+        {
+            Snackbar.Add("Entry deleted successfully.", Severity.Success);
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            Snackbar.Add("Error deleting entry. Please try again.", Severity.Error);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_dotNetRef != null)
+        {
+            await JS.InvokeVoidAsync("quillInterop.destroy", _editorId);
+            _dotNetRef.Dispose();
+        }
+    }
+}

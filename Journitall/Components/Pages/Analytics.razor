@@ -1,0 +1,132 @@
+﻿@page "/analytics"
+@inject AnalyticsService AnalyticsService
+@inject ExportService ExportService
+@inject ISnackbar Snackbar
+
+<PageTitle>Analytics - Journitall</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-6">Analytics Dashboard</MudText>
+
+@if (_isLoading)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else
+{
+    <MudGrid>
+        <MudItem xs="12" md="6">
+            <MudPaper Elevation="2" Class="pa-6">
+                <MudText Typo="Typo.h6" Class="mb-4">Mood Distribution</MudText>
+                <MudSimpleTable>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (category, count) in _moodDistribution)
+                        {
+                            <tr>
+                                <td>@category</td>
+                                <td>@count</td>
+                                <td>@(CalculatePercentage(count))%</td>
+                            </tr>
+                        }
+                    </tbody>
+                </MudSimpleTable>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Elevation="2" Class="pa-6">
+                <MudText Typo="Typo.h6" Class="mb-4">Top Tags</MudText>
+                <MudList T="object">
+                    @foreach (var (tag, count) in _topTags.Take(10))
+                    {
+                        <MudListItem T="object">
+                            <MudText>@tag</MudText>
+                            <MudText Typo="Typo.caption">@count entries</MudText>
+                        </MudListItem>
+                    }
+                </MudList>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudPaper Elevation="2" Class="pa-6">
+                <MudText Typo="Typo.h6" Class="mb-4">Export Journal</MudText>
+                <MudGrid>
+                    <MudItem xs="12" sm="5">
+                        <MudDatePicker @bind-Date="_exportStart" Label="Start Date" />
+                    </MudItem>
+                    <MudItem xs="12" sm="5">
+                        <MudDatePicker @bind-Date="_exportEnd" Label="End Date" />
+                    </MudItem>
+                    <MudItem xs="12" sm="2">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@ExportPdf" FullWidth="true">
+                            Export PDF
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private bool _isLoading = true;
+    private Dictionary<MoodCategory, int> _moodDistribution = new();
+    private List<(string TagName, int Count)> _topTags = new();
+    private DateTime? _exportStart = DateTime.Today.AddMonths(-1);
+    private DateTime? _exportEnd = DateTime.Today;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAnalytics();
+    }
+
+    private async Task LoadAnalytics()
+    {
+        _isLoading = true;
+        _moodDistribution = await AnalyticsService.GetMoodDistributionAsync();
+        _topTags = await AnalyticsService.GetMostUsedTagsAsync();
+        _isLoading = false;
+    }
+
+    private double CalculatePercentage(int count)
+    {
+        var total = _moodDistribution.Values.Sum();
+        return total > 0 ? Math.Round((double)count / total * 100, 1) : 0;
+    }
+
+    private async Task ExportPdf()
+    {
+        if (_exportStart.HasValue && _exportEnd.HasValue)
+        {
+            try
+            {
+                var pdfBytes = await ExportService.ExportToPdfAsync(_exportStart.Value, _exportEnd.Value);
+                var fileName = $"journal_{_exportStart.Value:yyyy-MM-dd}_to_{_exportEnd.Value:yyyy-MM-dd}.pdf";
+                await SaveFile(fileName, pdfBytes);
+                Snackbar.Add("PDF exported successfully!", Severity.Success);
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Export failed: {ex.Message}", Severity.Error);
+            }
+        }
+    }
+
+    private async Task SaveFile(string fileName, byte[] data)
+    {
+        var path = Path.Combine(FileSystem.AppDataDirectory, fileName);
+        await File.WriteAllBytesAsync(path, data);
+        await Share.Default.RequestAsync(new ShareFileRequest
+        {
+            Title = "Share Journal PDF",
+            File = new ShareFile(path)
+        });
+    }
+}

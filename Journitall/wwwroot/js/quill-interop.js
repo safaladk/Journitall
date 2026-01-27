@@ -3,9 +3,10 @@ window.quillInterop = {
 
     createQuill: function (editorId, dotNetRef) {
         try {
-            // Wait for DOM to be ready
+            // First, I need to make sure the Quill library is actually loaded
             if (typeof Quill === 'undefined') {
                 console.error('Quill library not loaded yet');
+                // Maybe I should notify Blazor here if it fails
                 return;
             }
 
@@ -35,7 +36,7 @@ window.quillInterop = {
                 dotNetRef: dotNetRef
             };
 
-            // Listen for text changes
+            // I'll listen for any text changes and push them back to Blazor
             quill.on('text-change', function () {
                 var content = quill.root.innerHTML;
                 dotNetRef.invokeMethodAsync('OnContentChanged', content);

@@ -20,12 +20,12 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // User configuration
+        // I'll set up the user configuration here
         modelBuilder.Entity<User>()
             .HasIndex(u => u.Email)
             .IsUnique();
 
-        // JournalEntry configuration
+        // Next up, how journal entries are stored
         modelBuilder.Entity<JournalEntry>()
             .HasOne(j => j.User)
             .WithMany(u => u.JournalEntries)

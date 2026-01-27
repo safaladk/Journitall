@@ -8,7 +8,7 @@ namespace Journitall.Services;
 public class JournalService
 {
     private readonly AppDbContext _context;
-    private const int DEFAULT_USER_ID = 1; // Single user app
+    private const int DEFAULT_USER_ID = 1; // Since it's a single-user app for now
 
     public JournalService(AppDbContext context)
     {
@@ -111,18 +111,18 @@ public class JournalService
 
             if (existingEntry != null)
             {
-                // Update existing entry
+                // Let's update the existing entry
                 existingEntry.Title = title;
                 existingEntry.Content = content;
                 existingEntry.Category = category;
                 existingEntry.WordCount = CountWords(content);
                 existingEntry.UpdatedAt = DateTime.UtcNow;
 
-                // Remove old moods and tags
+                // Time to swap out the old moods and tags
                 _context.EntryMoods.RemoveRange(existingEntry.EntryMoods);
                 _context.EntryTags.RemoveRange(existingEntry.EntryTags);
 
-                // Add new moods
+                // Now I'll add the new stuff
                 existingEntry.EntryMoods.Add(new EntryMood
                 {
                     MoodId = primaryMoodId,
@@ -155,7 +155,7 @@ public class JournalService
             }
             else
             {
-                // Create new entry
+                // If it doesn't exist, I'll create a brand new entry
                 var newEntry = new JournalEntry
                 {
                     UserId = DEFAULT_USER_ID,

@@ -18,8 +18,7 @@
 
 <body>
     <div id="app">
-        <div
-            style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
             <h3>Loading Journitall...</h3>
             <div class="spinner"></div>
         </div>
@@ -33,13 +32,21 @@
 
     <!-- Load Blazor first -->
     <script src="_framework/blazor.webview.js"></script>
-    
+
     <!-- Load MudBlazor after Blazor -->
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
 
     <!-- Load Quill after everything else -->
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js" defer></script>
-    <script src="js/quill-interop.js" defer></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="js/quill-interop.js"></script>
+    <script>
+        window.addEventListener('error', function (e) {
+            console.error('GLOBAL JS ERROR:', e.error || e.message);
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+            console.error('UNHANDLED PROMISE REJECTION:', e.reason);
+        });
+    </script>
 </body>
 
 </html>

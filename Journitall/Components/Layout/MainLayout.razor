@@ -3,6 +3,7 @@
 @inject ThemeService ThemeService
 
 <MudThemeProvider @bind-IsDarkMode="@_isDarkMode" Theme="_theme" />
+<MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
 
@@ -45,7 +46,7 @@
         
         _theme = new MudTheme()
         {
-            // Palette properties removed for MudBlazor 7.x compatibility
+            // Palette properties removed 
         };
     }
 

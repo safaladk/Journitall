@@ -9,7 +9,7 @@ public static class SeedData
     {
         try
         {
-            // Seed Default User (for PIN-based single user app)
+            // I'll seed a default user for our single-user setup
             User? defaultUser = await context.Users.FirstOrDefaultAsync();
             
             if (defaultUser == null)
@@ -26,26 +26,26 @@ public static class SeedData
                 await context.SaveChangesAsync();
             }
 
-            // Seed Moods
+            // I'll set up some initial moods to get started
             if (!await context.Moods.AnyAsync())
             {
                 var moods = new List<Mood>
                 {
-                    // Positive
+                    // Positive vibes
                     new Mood { Type = MoodType.Happy, Category = MoodCategory.Positive, DisplayName = "Happy", Icon = "😊", Color = "#FFD700" },
                     new Mood { Type = MoodType.Excited, Category = MoodCategory.Positive, DisplayName = "Excited", Icon = "🤩", Color = "#FF6347" },
                     new Mood { Type = MoodType.Relaxed, Category = MoodCategory.Positive, DisplayName = "Relaxed", Icon = "😌", Color = "#87CEEB" },
                     new Mood { Type = MoodType.Grateful, Category = MoodCategory.Positive, DisplayName = "Grateful", Icon = "🙏", Color = "#FFB6C1" },
                     new Mood { Type = MoodType.Confident, Category = MoodCategory.Positive, DisplayName = "Confident", Icon = "💪", Color = "#FFA500" },
                     
-                    // Neutral
+                    // Neutral feelings
                     new Mood { Type = MoodType.Calm, Category = MoodCategory.Neutral, DisplayName = "Calm", Icon = "😐", Color = "#B0C4DE" },
                     new Mood { Type = MoodType.Thoughtful, Category = MoodCategory.Neutral, DisplayName = "Thoughtful", Icon = "🤔", Color = "#D3D3D3" },
                     new Mood { Type = MoodType.Curious, Category = MoodCategory.Neutral, DisplayName = "Curious", Icon = "🧐", Color = "#ADD8E6" },
                     new Mood { Type = MoodType.Nostalgic, Category = MoodCategory.Neutral, DisplayName = "Nostalgic", Icon = "🌅", Color = "#F0E68C" },
                     new Mood { Type = MoodType.Bored, Category = MoodCategory.Neutral, DisplayName = "Bored", Icon = "😑", Color = "#C0C0C0" },
                     
-                    // Negative
+                    // Tougher days
                     new Mood { Type = MoodType.Sad, Category = MoodCategory.Negative, DisplayName = "Sad", Icon = "😢", Color = "#4682B4" },
                     new Mood { Type = MoodType.Angry, Category = MoodCategory.Negative, DisplayName = "Angry", Icon = "😠", Color = "#DC143C" },
                     new Mood { Type = MoodType.Stressed, Category = MoodCategory.Negative, DisplayName = "Stressed", Icon = "😰", Color = "#FF4500" },
@@ -57,7 +57,7 @@ public static class SeedData
                 await context.SaveChangesAsync();
             }
 
-            // Seed Pre-defined Tags (using the actual user ID)
+            // I'll also add some pre-defined tags to make it easier for the user
             if (!await context.Tags.AnyAsync(t => t.IsPreDefined))
             {
                 var tags = new List<Tag>

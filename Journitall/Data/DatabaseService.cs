@@ -17,11 +17,11 @@ public class DatabaseService
         {
             System.Diagnostics.Debug.WriteLine("Starting database initialization...");
             
-            // Ensure database is created
+            // First, I'll make sure the database actually exists
             await _context.Database.EnsureCreatedAsync();
             System.Diagnostics.Debug.WriteLine("Database created/verified");
             
-            // Run migrations
+            // Now I'll handle any pending migrations
             var pendingMigrations = await _context.Database.GetPendingMigrationsAsync();
             if (pendingMigrations.Any())
             {
@@ -30,7 +30,7 @@ public class DatabaseService
                 System.Diagnostics.Debug.WriteLine("Migrations applied");
             }
             
-            // Seed data
+            // Finally, a bit of seed data to keep things interesting
             System.Diagnostics.Debug.WriteLine("Seeding data...");
             await SeedData.SeedAsync(_context);
             System.Diagnostics.Debug.WriteLine("Data seeding completed");

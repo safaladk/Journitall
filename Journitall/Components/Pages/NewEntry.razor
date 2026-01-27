@@ -55,46 +55,39 @@ else
                 
                 <MudText Typo="Typo.subtitle2" Class="mb-2">Primary Mood *</MudText>
                 
-                @if (_moodsByCategory.ContainsKey(MoodCategory.Positive))
-                {
-                    <MudText Typo="Typo.caption" Color="Color.Success" Class="mb-2">Positive</MudText>
-                    <MudChipSet T="object" @bind-SelectedChip="_selectedPrimaryChip" Filter="true" Mandatory="true">
+                <MudChipSet T="int?" @bind-SelectedValue="_selectedPrimaryValue" SelectionMode="SelectionMode.SingleSelection" Mandatory="true">
+                    @if (_moodsByCategory.ContainsKey(MoodCategory.Positive))
+                    {
                         @foreach (var mood in _moodsByCategory[MoodCategory.Positive])
                         {
-                            <MudChip Value="@mood.Id" Color="Color.Success">@mood.Icon @mood.DisplayName</MudChip>
+                            <MudChip Value="@((int?)mood.Id)" Color="Color.Success" Variant="Variant.Filled" SelectedColor="Color.Info" CheckMark="true">@mood.Icon @mood.DisplayName</MudChip>
                         }
-                    </MudChipSet>
-                }
+                    }
 
-                @if (_moodsByCategory.ContainsKey(MoodCategory.Neutral))
-                {
-                    <MudText Typo="Typo.caption" Color="Color.Info" Class="mb-2 mt-2">Neutral</MudText>
-                    <MudChipSet T="object" @bind-SelectedChip="_selectedPrimaryChip" Filter="true" Mandatory="true">
+                    @if (_moodsByCategory.ContainsKey(MoodCategory.Neutral))
+                    {
                         @foreach (var mood in _moodsByCategory[MoodCategory.Neutral])
                         {
-                            <MudChip Value="@mood.Id" Color="Color.Info">@mood.Icon @mood.DisplayName</MudChip>
+                            <MudChip Value="@((int?)mood.Id)" Color="Color.Info" Variant="Variant.Filled" SelectedColor="Color.Success" CheckMark="true">@mood.Icon @mood.DisplayName</MudChip>
                         }
-                    </MudChipSet>
-                }
+                    }
 
-                @if (_moodsByCategory.ContainsKey(MoodCategory.Negative))
-                {
-                    <MudText Typo="Typo.caption" Color="Color.Error" Class="mb-2 mt-2">Negative</MudText>
-                    <MudChipSet T="object" @bind-SelectedChip="_selectedPrimaryChip" Filter="true" Mandatory="true">
+                    @if (_moodsByCategory.ContainsKey(MoodCategory.Negative))
+                    {
                         @foreach (var mood in _moodsByCategory[MoodCategory.Negative])
                         {
-                            <MudChip Value="@mood.Id" Color="Color.Error">@mood.Icon @mood.DisplayName</MudChip>
+                            <MudChip Value="@((int?)mood.Id)" Color="Color.Error" Variant="Variant.Filled" SelectedColor="Color.Info" CheckMark="true">@mood.Icon @mood.DisplayName</MudChip>
                         }
-                    </MudChipSet>
-                }
+                    }
+                </MudChipSet>
 
                 <MudDivider Class="my-4" />
 
                 <MudText Typo="Typo.subtitle2" Class="mb-2">Secondary Moods (Optional, max 2)</MudText>
-                <MudChipSet T="object" @bind-SelectedChips="_selectedSecondaryChips" MultiSelection="true" Filter="true" Class="mb-4">
+                <MudChipSet T="int" @bind-SelectedValues="_selectedSecondaryValues" SelectionMode="SelectionMode.MultiSelection" Class="mb-4">
                     @foreach (var mood in _allMoods.Where(m => m.Id != _primaryMoodId))
                     {
-                        <MudChip Value="@mood.Id">@mood.Icon @mood.DisplayName</MudChip>
+                        <MudChip Value="@mood.Id" Variant="Variant.Text" Color="Color.Default" SelectedColor="Color.Info" CheckMark="true">@mood.Icon @mood.DisplayName</MudChip>
                     }
                 </MudChipSet>
             </MudPaper>
@@ -113,10 +106,10 @@ else
                              OnAdornmentClick="@AddCustomTag"
                              Class="mb-4" />
 
-                <MudChipSet T="object" @bind-SelectedChips="_selectedTagChips" MultiSelection="true" Filter="true" Class="mb-4">
+                <MudChipSet T="int" @bind-SelectedValues="_selectedTagValues" SelectionMode="SelectionMode.MultiSelection" Class="mb-4">
                     @foreach (var tag in _allTags)
                     {
-                        <MudChip Value="@tag.Id" Color="Color.Primary">@tag.Name</MudChip>
+                        <MudChip Value="@tag.Id" Color="Color.Primary" Variant="Variant.Text" SelectedColor="Color.Primary" CheckMark="true">@tag.Name</MudChip>
                     }
                 </MudChipSet>
             </MudPaper>
@@ -169,11 +162,11 @@ else
     private Dictionary<MoodCategory, List<Mood>> _moodsByCategory = new();
     private List<Tag> _allTags = new();
 
-    private object? _selectedPrimaryChip;
-    private ICollection<object> _selectedSecondaryChips = new HashSet<object>();
-    private ICollection<object> _selectedTagChips = new HashSet<object>();
+    private int? _selectedPrimaryValue;
+    private IReadOnlyCollection<int> _selectedSecondaryValues = new List<int>();
+    private IReadOnlyCollection<int> _selectedTagValues = new List<int>();
 
-    private int _primaryMoodId => _selectedPrimaryChip is int id ? id : 0;
+    private int _primaryMoodId => _selectedPrimaryValue ?? 0;
     private DotNetObjectReference<NewEntry>? _dotNetRef;
 
     [SupplyParameterFromQuery(Name = "id")]
@@ -230,6 +223,8 @@ else
 
     private async Task SaveEntry()
     {
+        System.Diagnostics.Debug.WriteLine($"Attempting Save: Primary={_primaryMoodId}, ContentLength={_content?.Length ?? 0}");
+        
         if (_primaryMoodId == 0)
         {
             Snackbar.Add("Please select a primary mood", Severity.Warning);
@@ -244,15 +239,11 @@ else
 
         _isSaving = true;
 
-        var secondaryMoodIds = _selectedSecondaryChips
-            .Where(chip => chip is int)
-            .Select(chip => (int)chip)
+        var secondaryMoodIds = _selectedSecondaryValues
             .Take(2)
             .ToList();
 
-        var tagIds = _selectedTagChips
-            .Where(chip => chip is int)
-            .Select(chip => (int)chip)
+        var tagIds = _selectedTagValues
             .ToList();
 
         var (success, message, entry) = await JournalService.CreateOrUpdateEntryAsync(

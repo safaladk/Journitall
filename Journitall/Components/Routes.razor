@@ -1,21 +1,35 @@
 ﻿@namespace Journitall.Components
 
-<Router AppAssembly="@typeof(Routes).Assembly">
-    <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
-        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
-    </Found>
-    <NotFound>
-        <PageTitle>Not found</PageTitle>
-        <LayoutView Layout="@typeof(EmptyLayout)">
-            <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-16">
-                <MudText Typo="Typo.h3" Align="Align.Center">
-                    Sorry, there's nothing at this address.
-                </MudText>
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/" Class="mt-4" FullWidth="true">
-                    Go Home
-                </MudButton>
-            </MudContainer>
-        </LayoutView>
-    </NotFound>
-</Router>
+<ErrorBoundary>
+    <ChildContent>
+        <Router AppAssembly="@typeof(Routes).Assembly">
+            <Found Context="routeData">
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+            <NotFound>
+                <PageTitle>Not found</PageTitle>
+                <LayoutView Layout="@typeof(EmptyLayout)">
+                    <MudContainer MaxWidth="MaxWidth.Medium" Class="mt-16">
+                        <MudText Typo="Typo.h3" Align="Align.Center">
+                            Sorry, there's nothing at this address.
+                        </MudText>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/" Class="mt-4" FullWidth="true">
+                            Go Home
+                        </MudButton>
+                    </MudContainer>
+                </LayoutView>
+            </NotFound>
+        </Router>
+    </ChildContent>
+    <ErrorContent>
+        <div style="padding: 20px; background: #fff0f0; border: 2px solid red; border-radius: 8px; margin: 20px;">
+            <h3 style="color: red;">Something went wrong during startup</h3>
+            <p>Error details: @context.Message</p>
+            <pre style="white-space: pre-wrap; font-size: 12px;">@context.StackTrace</pre>
+            <button onclick="window.location.reload()" style="padding: 10px 20px; background: red; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                Restart App
+            </button>
+        </div>
+    </ErrorContent>
+</ErrorBoundary>

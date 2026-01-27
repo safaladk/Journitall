@@ -9,45 +9,37 @@ public partial class App : Application
     public App(DatabaseService databaseService)
     {
         InitializeComponent();
+        System.Diagnostics.Debug.WriteLine("===== APP CONSTRUCTOR START =====");
         _databaseService = databaseService;
 
-        MainPage = new MainPage();
+        MainPage = new MainPage(); 
+        System.Diagnostics.Debug.WriteLine("===== MAINPAGE ASSIGNED =====");
         
-        // Capture unhandled exceptions
         AppDomain.CurrentDomain.UnhandledException += (s, e) =>
         {
-            System.Diagnostics.Debug.WriteLine($"===== UNHANDLED EXCEPTION =====");
-            System.Diagnostics.Debug.WriteLine($"Exception: {e.ExceptionObject}");
-        };
-        
-        TaskScheduler.UnobservedTaskException += (s, e) =>
-        {
-            System.Diagnostics.Debug.WriteLine($"===== UNOBSERVED TASK EXCEPTION =====");
-            System.Diagnostics.Debug.WriteLine($"Exception: {e.Exception}");
-            e.SetObserved();
+            System.Diagnostics.Debug.WriteLine($"!!!!! CRITICAL UNHANDLED EXCEPTION: {e.ExceptionObject}");
         };
     }
 
     protected override async void OnStart()
     {
         base.OnStart();
+        System.Diagnostics.Debug.WriteLine("===== ONSTART EVENT =====");
 
-        // Initialize database asynchronously after the app has started
         try
         {
             await _databaseService.InitializeAsync();
-            System.Diagnostics.Debug.WriteLine("Database initialized successfully");
+            System.Diagnostics.Debug.WriteLine("===== DATABASE INIT SUCCESS =====");
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"Database initialization failed: {ex.Message}");
-            System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+            System.Diagnostics.Debug.WriteLine($"!!!!! DATABASE INIT FAILED: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine(ex.StackTrace);
 
-            // Show error to user
             if (MainPage != null)
             {
-                await MainPage.DisplayAlert("Database Error",
-                    $"Failed to initialize database: {ex.Message}",
+                await MainPage.DisplayAlert("Startup Error",
+                    $"Database failed to initialize: {ex.Message}",
                     "OK");
             }
         }

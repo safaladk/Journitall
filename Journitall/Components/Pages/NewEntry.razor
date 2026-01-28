@@ -84,7 +84,7 @@ else
                 <MudDivider Class="my-4" />
 
                 <MudText Typo="Typo.subtitle2" Class="mb-2">Secondary Moods (Optional, max 2)</MudText>
-                <MudChipSet T="int" @bind-SelectedValues="_selectedSecondaryValues" SelectionMode="SelectionMode.MultiSelection" Class="mb-4">
+                <MudChipSet T="int" SelectedValues="_selectedSecondaryValues" SelectedValuesChanged="OnSecondaryMoodsChanged" SelectionMode="SelectionMode.MultiSelection" Class="mb-4">
                     @foreach (var mood in _allMoods.Where(m => m.Id != _primaryMoodId))
                     {
                         <MudChip Value="@mood.Id" Variant="Variant.Text" Color="Color.Default" SelectedColor="Color.Info" CheckMark="true">@mood.Icon @mood.DisplayName</MudChip>
@@ -163,6 +163,7 @@ else
     private List<Tag> _allTags = new();
 
     private int? _selectedPrimaryValue;
+    private List<int> _secondaryMoodOrder = new();
     private IReadOnlyCollection<int> _selectedSecondaryValues = new List<int>();
     private IReadOnlyCollection<int> _selectedTagValues = new List<int>();
 
@@ -215,10 +216,47 @@ else
                 _title = entry.Title ?? string.Empty;
                 _content = entry.Content;
                 _category = entry.Category ?? string.Empty;
+
+                _selectedPrimaryValue = entry.EntryMoods.FirstOrDefault(em => em.IsPrimary)?.MoodId;
+                
+                _secondaryMoodOrder = entry.EntryMoods
+                    .Where(em => !em.IsPrimary)
+                    .Select(em => em.MoodId)
+                    .ToList();
+                _selectedSecondaryValues = _secondaryMoodOrder.ToList();
+
+                _selectedTagValues = entry.EntryTags.Select(et => et.TagId).ToList();
             }
         }
 
         _isLoading = false;
+    }
+
+    private void OnSecondaryMoodsChanged(IReadOnlyCollection<int> values)
+    {
+        var currentValues = values.ToList();
+        
+        // Find what was added and removed
+        var added = currentValues.Except(_secondaryMoodOrder).ToList();
+        var removed = _secondaryMoodOrder.Except(currentValues).ToList();
+
+        foreach (var item in removed)
+        {
+            _secondaryMoodOrder.Remove(item);
+        }
+
+        foreach (var item in added)
+        {
+            _secondaryMoodOrder.Add(item);
+        }
+
+        // Enforce max 2 by removing the oldest selection
+        while (_secondaryMoodOrder.Count > 2)
+        {
+            _secondaryMoodOrder.RemoveAt(0);
+        }
+
+        _selectedSecondaryValues = _secondaryMoodOrder.ToList();
     }
 
     private async Task SaveEntry()

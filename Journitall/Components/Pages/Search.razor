@@ -24,6 +24,24 @@
         <MudItem xs="12" md="3">
             <MudDatePicker @bind-Date="_endDate" Label="End Date" Variant="Variant.Outlined" />
         </MudItem>
+        
+        <MudItem xs="12" md="6">
+            <MudSelect T="int" Label="Filter by Moods" MultiSelection="true" @bind-SelectedValues="_selectedMoodIds" Variant="Variant.Outlined" AnchorOrigin="Origin.BottomCenter">
+                @foreach (var mood in _allMoods)
+                {
+                    <MudSelectItem T="int" Value="@mood.Id">@mood.Icon @mood.DisplayName</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudSelect T="int" Label="Filter by Tags" MultiSelection="true" @bind-SelectedValues="_selectedTagIds" Variant="Variant.Outlined" AnchorOrigin="Origin.BottomCenter">
+                @foreach (var tag in _allTags)
+                {
+                    <MudSelectItem T="int" Value="@tag.Id">@tag.Name</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
         <MudItem xs="12">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@ApplyFilters">
                 Apply Filters
@@ -55,7 +73,11 @@
     }
     else if (_hasSearched)
     {
-        <MudAlert Severity="Severity.Info">No entries found</MudAlert>
+        <MudAlert Severity="Severity.Info">No entries found for the selected criteria</MudAlert>
+    }
+    else
+    {
+        <MudText Typo="Typo.body1" Color="Color.Secondary" Align="Align.Center" Class="py-8">Enter search terms or apply filters to find entries</MudText>
     }
 </MudPaper>
 
@@ -65,19 +87,27 @@
     private DateTime? _endDate;
     private List<JournalEntry> _searchResults = new();
     private bool _hasSearched = false;
+    private IEnumerable<int> _selectedMoodIds = new List<int>();
+    private IEnumerable<int> _selectedTagIds = new List<int>();
+    private List<Mood> _allMoods = new();
+    private List<Tag> _allTags = new();
 
-    private async Task PerformSearch()
+    protected override async Task OnInitializedAsync()
     {
-        if (!string.IsNullOrWhiteSpace(_searchTerm))
-        {
-            _searchResults = await JournalService.SearchEntriesAsync(_searchTerm);
-            _hasSearched = true;
-        }
+        _allMoods = await MoodService.GetAllMoodsAsync();
+        _allTags = await TagService.GetAllTagsAsync();
     }
+
+    private async Task PerformSearch() => await ApplyFilters();
 
     private async Task ApplyFilters()
     {
-        _searchResults = await JournalService.FilterEntriesAsync(_startDate, _endDate, null, null);
+        _searchResults = await JournalService.FilterEntriesAsync(
+            _startDate, 
+            _endDate, 
+            _selectedMoodIds.ToList(), 
+            _selectedTagIds.ToList(),
+            _searchTerm);
         _hasSearched = true;
     }
 
@@ -86,6 +116,8 @@
         _searchTerm = string.Empty;
         _startDate = null;
         _endDate = null;
+        _selectedMoodIds = new List<int>();
+        _selectedTagIds = new List<int>();
         _searchResults.Clear();
         _hasSearched = false;
     }

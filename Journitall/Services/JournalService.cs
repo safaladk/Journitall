@@ -71,7 +71,7 @@ public class JournalService
             .ToListAsync();
     }
 
-    public async Task<List<JournalEntry>> FilterEntriesAsync(DateTime? startDate, DateTime? endDate, List<int>? moodIds, List<int>? tagIds)
+    public async Task<List<JournalEntry>> FilterEntriesAsync(DateTime? startDate, DateTime? endDate, List<int>? moodIds, List<int>? tagIds, string? searchTerm = null)
     {
         var query = _context.JournalEntries
             .Include(e => e.EntryMoods)
@@ -92,6 +92,11 @@ public class JournalService
         if (tagIds != null && tagIds.Any())
             query = query.Where(e => e.EntryTags.Any(et => tagIds.Contains(et.TagId)));
 
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(e => (e.Title != null && e.Title.Contains(searchTerm)) || e.Content.Contains(searchTerm));
+        }
+
         return await query.OrderByDescending(e => e.Date).ToListAsync();
     }
 
@@ -111,18 +116,18 @@ public class JournalService
 
             if (existingEntry != null)
             {
-                // Let's update the existing entry
+                // Update the existing entry
                 existingEntry.Title = title;
                 existingEntry.Content = content;
                 existingEntry.Category = category;
                 existingEntry.WordCount = CountWords(content);
                 existingEntry.UpdatedAt = DateTime.UtcNow;
 
-                // Time to swap out the old moods and tags
+                // Swap out the old moods and tags
                 _context.EntryMoods.RemoveRange(existingEntry.EntryMoods);
                 _context.EntryTags.RemoveRange(existingEntry.EntryTags);
 
-                // Now I'll add the new stuff
+                // Add the new mood and tags
                 existingEntry.EntryMoods.Add(new EntryMood
                 {
                     MoodId = primaryMoodId,

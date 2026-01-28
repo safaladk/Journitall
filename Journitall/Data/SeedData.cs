@@ -9,16 +9,15 @@ public static class SeedData
     {
         try
         {
-            // I'll seed a default user for our single-user setup
             User? defaultUser = await context.Users.FirstOrDefaultAsync();
             
             if (defaultUser == null)
             {
                 defaultUser = new User
                 {
-                    Name = "Journaler",
+                    Name = "Safal",
                     Email = "user@journitall.local",
-                    PasswordHash = "", // Not used in PIN-based auth
+                    PasswordHash = "", // Not a requirement currently
                     CreatedAt = DateTime.UtcNow
                 };
                 
@@ -26,7 +25,7 @@ public static class SeedData
                 await context.SaveChangesAsync();
             }
 
-            // I'll set up some initial moods to get started
+            // Initial Mood for user to choose from
             if (!await context.Moods.AnyAsync())
             {
                 var moods = new List<Mood>
@@ -57,7 +56,7 @@ public static class SeedData
                 await context.SaveChangesAsync();
             }
 
-            // I'll also add some pre-defined tags to make it easier for the user
+            // Pre-defined tags
             if (!await context.Tags.AnyAsync(t => t.IsPreDefined))
             {
                 var tags = new List<Tag>

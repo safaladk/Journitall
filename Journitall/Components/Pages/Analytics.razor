@@ -14,6 +14,25 @@
 else
 {
     <MudGrid>
+
+    <!-- streaks calulator ui start -->
+        <MudItem xs="12">
+            <MudPaper Elevation="2" Class="pa-6 mb-4">
+                <MudText Typo="Typo.h6" Class="mb-4">Streak Stats</MudText>
+                <MudGrid>
+                    <MudItem xs="6" sm="3">
+                        <MudText Typo="Typo.h3" Color="Color.Primary">@_currentStreak</MudText>
+                        <MudText Typo="Typo.subtitle1">Current Streak</MudText>
+                    </MudItem>
+                    <MudItem xs="6" sm="3">
+                        <MudText Typo="Typo.h3" Color="Color.Secondary">@_longestStreak</MudText>
+                        <MudText Typo="Typo.subtitle1">Longest Streak</MudText>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudItem>
+    <!-- streak calculator ui end -->
+
         <MudItem xs="12" md="6">
             <MudPaper Elevation="2" Class="pa-6">
                 <MudText Typo="Typo.h6" Class="mb-4">Mood Distribution</MudText>
@@ -79,6 +98,8 @@ else
     private bool _isLoading = true;
     private Dictionary<MoodCategory, int> _moodDistribution = new();
     private List<(string TagName, int Count)> _topTags = new();
+    private int _currentStreak;
+    private int _longestStreak;
     private DateTime? _exportStart = DateTime.Today.AddMonths(-1);
     private DateTime? _exportEnd = DateTime.Today;
 
@@ -92,6 +113,8 @@ else
         _isLoading = true;
         _moodDistribution = await AnalyticsService.GetMoodDistributionAsync();
         _topTags = await AnalyticsService.GetMostUsedTagsAsync();
+        _currentStreak = await AnalyticsService.GetCurrentStreakAsync();
+        _longestStreak = await AnalyticsService.GetLongestStreakAsync();
         _isLoading = false;
     }
 

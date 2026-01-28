@@ -3,10 +3,10 @@ window.quillInterop = {
 
     createQuill: function (editorId, dotNetRef) {
         try {
-            // First, I need to make sure the Quill library is actually loaded
+            
             if (typeof Quill === 'undefined') {
                 console.error('Quill library not loaded yet');
-                // Maybe I should notify Blazor here if it fails
+            
                 return;
             }
 
